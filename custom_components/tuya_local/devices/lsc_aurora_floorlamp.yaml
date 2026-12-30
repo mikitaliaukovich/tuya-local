@@ -1,0 +1,126 @@
+name: Floor lamp
+products:
+  - id: yivl1cgcemaj5czl
+    manufacturer: LSC Smart Connect
+    model: Aurora floor lamp
+# The following dps are not used:
+# 21 (work_mode): only tracks the page shown in the app
+# 27, 28 (music_data, control_data): write only, used for live streaming by app
+# 105 (local_music): raw, format unknown
+# 106 (mode_switch): colour/mode, never reported back by the device
+# 107, 108 (music_mode, music_speed): animated effects for the ambient light.
+#   Setting 107 starts the effect, setting 24 returns to a static color.
+entities:
+  # Master switch. Off turns off all three lights, on restores the lights that
+  # were on before.
+  # Follows the individual lights: on if any of them is on.
+  - entity: switch
+    icon: "mdi:floor-lamp"
+    dps:
+      - id: 20
+        type: boolean
+        name: switch
+  - entity: light
+    name: Aurora
+    icon: "mdi:aurora"
+    dps:
+      - id: 101
+        type: boolean
+        name: switch
+      # 104 and 110 are not reported until they have been set once
+      - id: 110
+        type: integer
+        name: brightness
+        optional: true
+        range:
+          min: 10
+          max: 1000
+      - id: 104
+        type: string
+        name: effect
+        optional: true
+        mapping:
+          - dps_val: "1"
+            value: Red
+          - dps_val: "2"
+            value: Green
+          - dps_val: "3"
+            value: Blue
+          - dps_val: "4"
+            value: Red & green
+          - dps_val: "5"
+            value: Red & blue
+          - dps_val: "6"
+            value: Green & blue
+          - dps_val: "7"
+            value: Red, green & blue 1
+          - dps_val: "8"
+            value: Red, green & blue 2
+  - entity: light
+    translation_key: ambient_light
+    dps:
+      - id: 102
+        type: boolean
+        name: switch
+      # When 104 or 110 is changed, the device also reports the resulting
+      # aurora color here, until the ambient color is next set.
+      - id: 24
+        type: hex
+        name: rgbhsv
+        format:
+          - name: h
+            bytes: 2
+            range:
+              min: 0
+              max: 360
+          - name: s
+            bytes: 2
+            range:
+              min: 0
+              max: 1000
+          - name: v
+            bytes: 2
+            range:
+              min: 0
+              max: 1000
+  - entity: light
+    name: White light
+    dps:
+      - id: 103
+        type: boolean
+        name: switch
+      - id: 22
+        type: integer
+        name: brightness
+        range:
+          min: 10
+          max: 1000
+      - id: 23
+        type: integer
+        name: color_temp
+        range:
+          min: 0
+          max: 1000
+        mapping:
+          - target_range:
+              min: 2700
+              max: 6500
+  - entity: time
+    translation_key: timer
+    category: config
+    dps:
+      - id: 26
+        type: integer
+        name: second
+        range:
+          min: 0
+          max: 86400
+  - entity: sensor
+    translation_key: time_remaining
+    class: duration
+    category: diagnostic
+    dps:
+      - id: 109
+        type: integer
+        name: sensor
+        unit: min
